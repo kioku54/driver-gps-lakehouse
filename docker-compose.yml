@@ -40,6 +40,23 @@ services:
       interval: 10s
       retries: 10
 
+  spark:
+    build: ./docker/spark
+    profiles: [core]
+    command: ["sleep", "infinity"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    volumes:
+      - warehouse:/warehouse
+      - ./jobs:/app/jobs:ro
+      - ./sql:/app/sql:ro
+    mem_limit: 3g
+    healthcheck:
+      test: ["CMD-SHELL", "test -w /warehouse"]
+      interval: 10s
+      retries: 3
+
 volumes:
   kafka_data:
   pg_data:
+  warehouse:
